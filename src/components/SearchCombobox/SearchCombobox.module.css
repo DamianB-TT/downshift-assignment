@@ -1,18 +1,21 @@
 .wrapper {
-  position: relative;
   width: 100%;
   max-width: 32rem;
+  margin: 0 auto;
 }
 
 .comboboxRow {
+  position: relative;
   display: flex;
 }
 
 .input {
   width: 100%;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 2.25rem 0.75rem 1rem;
   font-size: 1rem;
-  border: 1px solid #d0d0d5;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -23,21 +26,46 @@
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
 }
 
-.menu {
+.clearButton {
   position: absolute;
-  z-index: 10;
-  top: calc(100% + 0.375rem);
-  left: 0;
-  right: 0;
-  max-height: 22rem;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--text);
+  background: none;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.clearButton:hover {
+  color: var(--text-h);
+  background: var(--hover);
+}
+
+/* Deliberately not position: absolute. An overlay would float on top of
+   the results grid below it — on a short viewport that means covering the
+   grid's heading/count with no guarantee of clearing it (a shrunk 5-item
+   list is still ~190px tall, easily more than the gap to the grid). Normal
+   document flow pushes the grid down instead, which guarantees the grid
+   heading is never covered, on any viewport. */
+.menu {
+  max-height: 12rem;
   overflow-y: auto;
-  margin: 0;
+  margin: 0.375rem 0 0;
   padding: 0.25rem;
   list-style: none;
-  background: #fff;
-  border: 1px solid #e4e4e8;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
-  box-shadow: 0 12px 24px rgba(15, 15, 20, 0.08);
+  box-shadow: 0 4px 10px rgba(15, 15, 20, 0.06);
 }
 
 .menu:empty {
@@ -45,31 +73,21 @@
 }
 
 .menuItem {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.375rem;
   cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .highlighted {
-  background: #f0f0ff;
+  background: var(--highlight);
 }
 
-.itemTitle {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: #18181b;
-}
-
-.itemMeta {
-  font-size: 0.8125rem;
-  color: #71717a;
-}
-
-.emptyState {
-  padding: 0.75rem;
-  font-size: 0.875rem;
-  color: #71717a;
+.suggestionTerm {
+  font-weight: 600;
+  color: var(--text-h);
 }

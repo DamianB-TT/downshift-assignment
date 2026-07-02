@@ -1,8 +1,17 @@
 :root {
-  --text: #6b6375;
+  --text: #4b4550;
   --text-h: #18181b;
   --bg: #fafafa;
+  /* Elevated surfaces (cards, dropdown, inputs) — distinct from --bg so
+     they read as "raised" above the page in both themes. Every component
+     background must use this instead of a hardcoded white: a hardcoded
+     #fff paired with the theme-aware --text/--text-h below is what causes
+     near-invisible text in dark mode (light text drawn on a white card
+     that never switched). */
+  --surface: #ffffff;
   --border: #e5e4e7;
+  --highlight: rgba(99, 102, 241, 0.12);
+  --hover: rgba(120, 113, 108, 0.14);
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
 
@@ -21,7 +30,8 @@
     --text: #a1a1aa;
     --text-h: #f4f4f5;
     --bg: #16171d;
-    --border: #2e303a;
+    --surface: #1f2028;
+    --border: #34363f;
   }
 }
 
@@ -40,16 +50,17 @@ h1 {
 }
 
 .page {
-  max-width: 48rem;
+  max-width: 72rem;
   margin: 0 auto;
   padding: 3rem 1.5rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
+  align-items: stretch;
+  gap: 2rem;
 }
 
 .pageTitle {
   font-size: 1.75rem;
   margin: 0;
+  text-align: center;
 }

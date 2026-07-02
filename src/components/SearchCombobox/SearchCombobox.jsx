@@ -1,84 +1,73 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { useCombobox } from 'downshift';
-import { useProductIndex } from '../../data/useProductIndex';
-import { getSuggestions } from './getSuggestions';
+import { getQuerySuggestions } from '../../search/getQuerySuggestions';
 import styles from './SearchCombobox.module.css';
 
 function itemToString(suggestion) {
-  return suggestion ? suggestion.item.title : '';
+  return suggestion ? suggestion.text : '';
 }
 
-function formatPrice(price) {
-  return price === null
-    ? 'Price unavailable'
-    : price.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-}
-
-export function SearchCombobox() {
-  const products = useProductIndex();
-  const [inputValue, setInputValue] = useState('');
+export function SearchCombobox({ products, query, onQueryChange }) {
+  const inputRef = useRef(null);
   const suggestions = useMemo(
-    () => getSuggestions(products, inputValue),
-    [products, inputValue],
+    () => getQuerySuggestions(products, query),
+    [products, query],
   );
 
-  const {
-    isOpen,
-    getMenuProps,
-    getInputProps,
-    getItemProps,
-    highlightedIndex,
-  } = useCombobox({
-    items: suggestions,
-    itemToString,
-    inputValue,
-    onInputValueChange({ inputValue: newValue }) {
-      setInputValue(newValue ?? '');
-    },
-    onSelectedItemChange({ selectedItem }) {
-      if (selectedItem) setInputValue(selectedItem.item.title);
-    },
-  });
-
-  const showEmptyState =
-    isOpen && inputValue.trim().length > 0 && suggestions.length === 0;
+  const { isOpen, getMenuProps, getInputProps, getItemProps, highlightedIndex } =
+    useCombobox({
+      items: suggestions,
+      itemToString,
+      inputValue: query,
+      onInputValueChange({ inputValue: newValue }) {
+        onQueryChange(newValue ?? '');
+      },
+      onSelectedItemChange({ selectedItem }) {
+        if (selectedItem) onQueryChange(selectedItem.text);
+      },
+    });
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.comboboxRow}>
         <input
           {...getInputProps({
+            ref: inputRef,
             placeholder: 'Search products, brands, tags…',
             className: styles.input,
             'aria-label': 'Search products',
           })}
         />
+        {query.length > 0 && (
+          <button
+            type="button"
+            className={styles.clearButton}
+            aria-label="Clear search"
+            onClick={() => {
+              onQueryChange('');
+              inputRef.current?.focus();
+            }}
+          >
+            ×
+          </button>
+        )}
       </div>
       <ul {...getMenuProps()} className={styles.menu}>
         {isOpen &&
-          suggestions.map((suggestion, index) => {
-            const { item, matchedOn, matchedText } = suggestion;
-            return (
-              <li
-                key={item.id}
-                {...getItemProps({ item: suggestion, index })}
-                className={
-                  index === highlightedIndex
-                    ? `${styles.menuItem} ${styles.highlighted}`
-                    : styles.menuItem
-                }
-              >
-                <span className={styles.itemTitle}>{item.title}</span>
-                <span className={styles.itemMeta}>
-                  {item.category} · {item.brand} · {formatPrice(item.price)}
-                  {matchedOn === 'tag' && ` · tag: ${matchedText}`}
-                </span>
-              </li>
-            );
-          })}
-        {showEmptyState && (
-          <li className={styles.emptyState}>No products found for “{inputValue}”</li>
-        )}
+          suggestions.map((suggestion, index) => (
+            <li
+              key={suggestion.text}
+              {...getItemProps({ item: suggestion, index })}
+              className={
+                index === highlightedIndex
+                  ? `${styles.menuItem} ${styles.highlighted}`
+                  : styles.menuItem
+              }
+            >
+              {query.trim()}
+              <span className={styles.suggestionTerm}> {suggestion.term}</span>
+            </li>
+          ))}
       </ul>
     </div>
   );
